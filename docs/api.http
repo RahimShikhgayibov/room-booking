@@ -1,0 +1,65 @@
+### RoomBooking nümunə sorğuları (Rider / VS Code REST Client)
+@base = http://localhost:8080
+@admin = 00000000-0000-0000-0000-000000000001
+
+### Sağlamlıq
+GET {{base}}/health
+
+### 1) Admin: tələbə yaratmaq
+# @name student
+POST {{base}}/api/users
+X-User-Id: {{admin}}
+Content-Type: application/json
+
+{ "fullName": "Aysel Məmmədova", "email": "aysel@uni.az", "role": "Student" }
+
+### 2) Admin: otaq yaratmaq
+# @name room
+POST {{base}}/api/rooms
+X-User-Id: {{admin}}
+Content-Type: application/json
+
+{ "name": "A-101", "type": "Classroom", "capacity": 30 }
+
+### 3) Otaqlar
+GET {{base}}/api/rooms
+X-User-Id: {{admin}}
+
+### 4) Tələbə: rezerv (tarixi gələcəyə dəyişin, vaxtlar 15 dəq. slotlara düşməlidir)
+# @name reservation
+POST {{base}}/api/reservations
+X-User-Id: {{student.response.body.id}}
+Content-Type: application/json
+
+{
+  "roomId": "{{room.response.body.id}}",
+  "startsAt": "2027-02-15T10:00:00Z",
+  "endsAt": "2027-02-15T11:30:00Z",
+  "attendees": 12,
+  "purpose": "Alqoritmlər seminarı"
+}
+
+### 5) Eyni vaxta ikinci rezerv -> 409
+POST {{base}}/api/reservations
+X-User-Id: {{admin}}
+Content-Type: application/json
+
+{
+  "roomId": "{{room.response.body.id}}",
+  "startsAt": "2027-02-15T11:00:00Z",
+  "endsAt": "2027-02-15T12:00:00Z",
+  "attendees": 5,
+  "purpose": "Toqquşma testi"
+}
+
+### 6) Otağın cədvəli
+GET {{base}}/api/rooms/{{room.response.body.id}}/reservations?from=2027-02-15T00:00:00Z&to=2027-02-16T00:00:00Z
+X-User-Id: {{admin}}
+
+### 7) Mənim rezervlərim
+GET {{base}}/api/reservations/mine
+X-User-Id: {{student.response.body.id}}
+
+### 8) Ləğv
+POST {{base}}/api/reservations/{{reservation.response.body.id}}/cancel
+X-User-Id: {{student.response.body.id}}
