@@ -1,0 +1,46 @@
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using RoomBooking.Api.Infrastructure;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Strukturlu loglar: hər sətir bir JSON obyektidir (vaxt, səviyyə, mesaj, sahələr).
+builder.Logging.ClearProviders();
+builder.Logging.AddJsonConsole(options =>
+{
+    options.IncludeScopes = true;
+    options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ ";
+    options.UseUtcTimestamp = true;
+});
+
+var connectionString = builder.Configuration.GetConnectionString("Postgres")
+    ?? throw new InvalidOperationException("ConnectionStrings:Postgres konfiqurasiya olunmayıb.");
+
+builder.Services.AddSingleton(TimeProvider.System);
+
+// Enum-lar JSON-da mətn kimi: "Laboratory", "Student" (1, 0 əvəzinə)
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddOpenApi();
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
+
+var app = builder.Build();
+
+// Sıra vacibdir: log middleware ən xaricdədir ki, exception handler-in qoyduğu
+// SON status kodunu (409, 403 ...) görsün. Əks halda xəta logda 200 kimi yazılardı.
+app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseExceptionHandler();
+
+if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
+{
+    await DatabaseMigrator.MigrateAllAsync(app.Services, app.Lifetime.ApplicationStopping);
+}
+
+app.MapOpenApi();
+app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync });
+
+await app.RunAsync();
+
+/// <summary>İnteqrasiya testləri (WebApplicationFactory) üçün görünən Program sinfi.</summary>
+public partial class Program;
