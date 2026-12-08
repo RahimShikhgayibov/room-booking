@@ -1,0 +1,5 @@
+# Bütün mətn faylları repoda və diskdə LF ilə saxlanılır (Windows-da da).
+# Səbəb: .editorconfig end_of_line = lf, CI-da "dotnet format --verify-no-changes" CRLF-i xəta sayır.
+* text=auto eol=lf
+*.png binary
+*.jpg binary

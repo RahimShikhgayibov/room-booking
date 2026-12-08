@@ -1,0 +1,17 @@
+<Project>
+  <!-- Bütün layihələr üçün ümumi parametrlər. Burada dəyişiklik hər layihəyə təsir edir. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <!-- Linter: .NET analizatorları + .editorconfig stil qaydaları build zamanı yoxlanır. -->
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- IDE0005 (lazımsız using) build-də işləsin deyə lazımdır; XML şərh tələbi (CS1591) söndürülüb. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+</Project>
