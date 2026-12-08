@@ -1,0 +1,8 @@
+#!/bin/sh
+# Commit-dən əvvəl kodun formatını yoxlayır. Quraşdırma (bir dəfə):  git config core.hooksPath .githooks
+echo "pre-commit: dotnet format yoxlanır..."
+if ! dotnet format --verify-no-changes; then
+  echo ""
+  echo "Format səhvləri var. Düzəltmək üçün:  dotnet format"
+  exit 1
+fi
