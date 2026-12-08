@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\RoomBooking.SharedKernel\RoomBooking.SharedKernel.csproj" />
     <ProjectReference Include="..\Modules\RoomBooking.Modules.Users\RoomBooking.Modules.Users.csproj" />
+    <ProjectReference Include="..\Modules\RoomBooking.Modules.Rooms\RoomBooking.Modules.Rooms.csproj" />
   </ItemGroup>
 
 </Project>

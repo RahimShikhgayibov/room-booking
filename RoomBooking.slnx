@@ -4,6 +4,7 @@
     <Project Path="src/RoomBooking.SharedKernel/RoomBooking.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/RoomBooking.Modules.Rooms/RoomBooking.Modules.Rooms.csproj" />
     <Project Path="src/Modules/RoomBooking.Modules.Users/RoomBooking.Modules.Users.csproj" />
   </Folder>
   <Folder Name="/tests/">
