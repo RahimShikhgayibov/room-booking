@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Eyni branch-a yeni push gəlsə, köhnə işi dayandır
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Təhlükəsizlik: bütün action-lar tag ilə yox, dəyişməz commit SHA ilə bağlanıb.
+# Səbəb: 2026-cı ilin martında trivy-action tag-ları ələ keçirildi (CVE-2026-33634) — tag dəyişə bilər, SHA yox.
+jobs:
+  lint:
+    name: Lint (format + analizatorlar)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: global.json
+      - run: dotnet restore
+      - name: Format yoxlaması
+        run: dotnet format --verify-no-changes --no-restore
+      - name: Build (xəbərdarlıqlar = xəta)
+        run: dotnet build --no-restore -c Release
+
+  test:
+    name: Testlər + örtük
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: global.json
+      - name: Unit + inteqrasiya testləri (Testcontainers runner-in Docker-ini istifadə edir)
+        run: dotnet test -c Release --collect:"XPlat Code Coverage" --results-directory ./coverage --logger "trx"
+      - name: Örtük hesabatı
+        if: always()
+        run: |
+          dotnet tool install -g dotnet-reportgenerator-globaltool --version 5.6.3
+          reportgenerator -reports:"coverage/**/coverage.cobertura.xml" -targetdir:coverage/report \
+            -reporttypes:"Html;MarkdownSummaryGithub" -assemblyfilters:"-*Tests*" -classfilters:"-*.Migrations.*"
+          cat coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage/
+
+  semgrep:
+    name: Semgrep (SAST)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:1.188.0
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Semgrep scan
+        run: semgrep scan --config p/csharp --config p/secrets --config p/dockerfile --error --metrics=off
+
+  docker:
+    name: Docker image + Trivy
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Image yığımı
+        run: docker build -t roombooking-api:${{ github.sha }} .
+      - name: Trivy — image zəiflikləri
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0 (yeganə təmiz tag)
+        with:
+          version: v0.69.3 # təmiz olduğu təsdiqlənmiş Trivy binary versiyası
+          image-ref: roombooking-api:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Trivy — asılılıqlar və konfiqurasiya (Dockerfile, compose)
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          version: v0.69.3
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
