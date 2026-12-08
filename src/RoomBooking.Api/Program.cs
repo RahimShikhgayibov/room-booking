@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using RoomBooking.Api.Infrastructure;
+using RoomBooking.Modules.Users;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,7 @@ var connectionString = builder.Configuration.GetConnectionString("Postgres")
     ?? throw new InvalidOperationException("ConnectionStrings:Postgres konfiqurasiya olunmayıb.");
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddUsersModule(connectionString);
 
 // Enum-lar JSON-da mətn kimi: "Laboratory", "Student" (1, 0 əvəzinə)
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -39,6 +41,7 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
 
 app.MapOpenApi();
 app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync });
+app.MapUsersEndpoints();
 
 await app.RunAsync();
 
