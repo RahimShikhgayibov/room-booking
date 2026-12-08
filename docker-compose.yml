@@ -1,0 +1,31 @@
+# Bir komanda ilə hər şeyi qaldırır:  docker compose up --build
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: roombooking
+      POSTGRES_USER: roombooking
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-roombooking}
+    ports:
+      - "5433:5432" # lokal "dotnet run" üçün; 5432 kompüterdə başqa Postgres ilə toqquşmasın
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U roombooking -d roombooking"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy # baza hazır olmadan API başlamır
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Postgres: "Host=db;Port=5432;Database=roombooking;Username=roombooking;Password=${POSTGRES_PASSWORD:-roombooking}"
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
