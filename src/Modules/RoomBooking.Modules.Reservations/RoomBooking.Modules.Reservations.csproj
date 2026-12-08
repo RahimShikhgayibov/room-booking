@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\RoomBooking.SharedKernel\RoomBooking.SharedKernel.csproj" />
+    <ProjectReference Include="..\RoomBooking.Modules.Users\RoomBooking.Modules.Users.csproj" />
+    <ProjectReference Include="..\RoomBooking.Modules.Rooms\RoomBooking.Modules.Rooms.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Testlər modulun daxili (internal) siniflərini görə bilsin -->
+    <InternalsVisibleTo Include="RoomBooking.UnitTests" />
+    <InternalsVisibleTo Include="RoomBooking.IntegrationTests" />
+  </ItemGroup>
+
+</Project>
