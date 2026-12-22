@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Otaq rezervi</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Otaq rezervi</h1>
+    <label class="user">İstifadəçi
+      <select id="user-select"></select>
+    </label>
+  </header>
+
+  <main>
+    <section class="rooms">
+      <h2>Otaqlar</h2>
+      <ul id="room-list"></ul>
+
+      <!-- Yalnız admin görür. Əsl yoxlama serverdədir (403), bu sadəcə rahatlıq üçündür. -->
+      <div id="admin-forms" hidden>
+        <details>
+          <summary>Yeni otaq</summary>
+          <form id="room-form">
+            <label>Ad <input name="name" required maxlength="100" placeholder="A-101"></label>
+            <label>Növ
+              <select name="type">
+                <option value="Classroom">Sinif otağı</option>
+                <option value="Laboratory">Laboratoriya</option>
+              </select>
+            </label>
+            <label>Tutum <input name="capacity" type="number" min="1" max="500" value="30" required></label>
+            <button>Otaq yarat</button>
+          </form>
+        </details>
+        <details>
+          <summary>Yeni istifadəçi</summary>
+          <form id="user-form">
+            <label>Ad, soyad <input name="fullName" required maxlength="200"></label>
+            <label>E-poçt <input name="email" type="email" required></label>
+            <label>Rol
+              <select name="role">
+                <option value="Student">Tələbə</option>
+                <option value="Staff">Əməkdaş</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </label>
+            <button>İstifadəçi yarat</button>
+          </form>
+        </details>
+      </div>
+    </section>
+
+    <section class="schedule">
+      <div class="section-head">
+        <h2 id="room-title"></h2>
+        <label>Gün <input id="date" type="date" required></label>
+      </div>
+
+      <div id="timeline" aria-hidden="true"></div>
+      <div class="hours" aria-hidden="true">
+        <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+      </div>
+      <p class="legend"><span class="own">Sizin rezerviniz</span> <span>Başqasının rezervi</span></p>
+      <ul id="schedule-list"></ul>
+
+      <form id="reservation-form">
+        <label>Başlama <select name="start"></select></label>
+        <label>Bitmə <select name="end"></select></label>
+        <label>İştirakçı <input name="attendees" type="number" min="1" value="10" required></label>
+        <label class="wide">Məqsəd <input name="purpose" required maxlength="200" placeholder="Seminar"></label>
+        <button>Rezerv et</button>
+      </form>
+    </section>
+
+    <section class="mine">
+      <h2>Mənim rezervlərim</h2>
+      <ul id="mine-list"></ul>
+    </section>
+  </main>
+
+  <p id="message" role="status" hidden></p>
+</body>
+</html>
