@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# ---- 1-ci mərhələ: build (SDK image böyükdür, yalnız yığım üçündür) ----
+# ---- 1-ci mərhələ: build (SDK image böyükdür, yalnız yığım üçündür) ---- //compile ucun 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
