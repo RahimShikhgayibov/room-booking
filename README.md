@@ -14,7 +14,7 @@ Tələb: [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 docker compose up --build
 ```
 
-- API: http://localhost:8080
+- Veb interfeys və API: http://localhost:8080
 - Sağlamlıq: http://localhost:8080/health
 - OpenAPI sxemi: http://localhost:8080/openapi/v1.json
 - Nümunə sorğular: [docs/api.http](docs/api.http) (Rider / VS Code REST Client ilə işləyir)
@@ -44,6 +44,7 @@ git config core.hooksPath .githooks           # pre-commit qarmağını aktivlə
 ```
 src/
   RoomBooking.Api/                 host: modulları birləşdirir, loglar, xətalar, /health
+    wwwroot/                       sadə veb interfeys: HTML, CSS, JS (kitabxanasız)
   RoomBooking.SharedKernel/        ortaq xəta tipləri, IModuleDatabase
   Modules/
     RoomBooking.Modules.Users/         istifadəçilər, rollar, "kim sorğu göndərir"

@@ -1,0 +1,177 @@
+:root {
+  --ink: #18251f;
+  --muted: #5b6b63;
+  --line: #d5ddd8;
+  --page: #f2f5f3;
+  --accent: #1c6b50;
+  --busy: #8a969c;
+  --danger: #a3341f;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding-bottom: 5rem; /* aşağıdakı mesaj zolağı məzmunu örtməsin */
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 2rem;
+  padding: .9rem 1.5rem;
+  background: var(--accent);
+  color: #fff;
+}
+
+h1 { margin: 0; font-size: 1.35rem; }
+h2 { margin: 0; font-size: 1.1rem; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+.user { display: flex; align-items: center; gap: .6rem; max-width: 100%; color: #fff; }
+.user select { flex: 1; min-width: 0; }
+
+main {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  grid-template-areas: "rooms schedule" "rooms mine";
+  align-items: start;
+  gap: 1.25rem;
+  max-width: 68rem;
+  margin: 1.5rem auto;
+  padding: 0 1.5rem;
+}
+
+.rooms { grid-area: rooms; }
+.schedule { grid-area: schedule; }
+.mine { grid-area: mine; }
+
+section {
+  padding: 1.1rem 1.25rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+.section-head label { display: flex; align-items: center; gap: .6rem; }
+
+/* Formalar */
+label { color: var(--muted); font-size: .9rem; }
+
+input, select, button {
+  min-height: 2.4rem;
+  padding: .35rem .6rem;
+  border: 1px solid #a9b5af;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+button { cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+
+form button { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
+form button:hover { background: #14533e; }
+form label { display: grid; gap: .2rem; }
+form input, form select { width: 100%; }
+
+details { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; }
+details form { display: grid; gap: .7rem; margin-top: .75rem; }
+
+#reservation-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: .8rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+#reservation-form .wide { grid-column: span 2; }
+
+/* Otaq siyahısı */
+#room-list { display: grid; gap: .4rem; margin-top: .75rem; }
+.room { width: 100%; text-align: left; font-weight: 600; overflow-wrap: anywhere; }
+.room small { display: block; color: var(--muted); font-weight: 400; }
+.room:hover { border-color: var(--accent); }
+.room[aria-pressed="true"] { border-color: var(--accent); background: #e4f0ea; }
+
+/* Günün vaxt zolağı: boş yer = boş vaxt */
+#timeline {
+  position: relative;
+  height: 2.5rem;
+  margin-top: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  /* hər 6 saatdan bir şaquli xətt */
+  background: repeating-linear-gradient(to right, var(--page) 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%);
+}
+.block { position: absolute; top: 0; bottom: 0; background: var(--busy); border-right: 1px solid #fff; }
+.block.own { background: var(--accent); }
+.hours { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; }
+
+.legend { display: flex; gap: 1.25rem; margin: .5rem 0 0; color: var(--muted); font-size: .85rem; }
+.legend span::before { content: ""; display: inline-block; width: .75rem; height: .75rem; margin-right: .4rem; border-radius: 2px; background: var(--busy); }
+.legend .own::before { background: var(--accent); }
+
+/* Rezerv siyahıları */
+.reservation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1rem;
+  padding: .5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.reservation:last-child { border-bottom: 0; }
+.reservation strong { font-variant-numeric: tabular-nums; }
+.details { flex: 1 1 12rem; overflow-wrap: anywhere; }
+.cancelled { color: var(--muted); }
+.cancelled strong { text-decoration: line-through; }
+.cancel { min-height: 2rem; border-color: var(--danger); color: var(--danger); }
+.cancel:hover { background: #fbeeeb; }
+.empty { padding: .5rem 0; color: var(--muted); }
+#schedule-list, #mine-list { margin-top: .5rem; }
+
+/* Cavab zolağı */
+#message {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: .7rem 1.1rem;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+}
+#message.success { background: var(--ink); }
+#message.error { background: var(--danger); }
+
+@media (max-width: 760px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "rooms" "schedule" "mine";
+    margin: 1rem auto;
+    padding: 0 1rem;
+  }
+}

@@ -43,6 +43,14 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
     await DatabaseMigrator.MigrateAllAsync(app.Services, app.Lifetime.ApplicationStopping);
 }
 
+// Sadə veb interfeys: wwwroot qovluğundakı statik fayllar ("/" ünvanı index.html-i açır).
+// no-cache: brauzer hər dəfə faylın dəyişib-dəyişmədiyini soruşur, köhnə versiya görünmür.
+app.UseDefaultFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = file => file.Context.Response.Headers.CacheControl = "no-cache",
+});
+
 app.MapOpenApi();
 app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync });
 app.MapUsersEndpoints();
